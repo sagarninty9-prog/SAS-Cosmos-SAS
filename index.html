@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAS Cosmous Tours &amp; Travels | Guided Day Tours in Busan</title>
+  <meta name="description"
+    content="Guided day tours to Busan's hidden parks, coastal trails and mountains. Book a one-day package with a local guide.">
+  <meta property="og:title" content="SAS Cosmous Tours &amp; Travels - the hidden side of Busan">
+  <meta property="og:image"
+    content="images/igidae-1.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    try {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
+    } catch (e) { }
+  </script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.17.6/cdn.js"></script>
+</head>
+
+<body x-data="tourApp()" x-init="initApp()">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Fixed App Header -->
+  <header class="app-header">
+    <nav class="navbar" aria-label="Main">
+      <a class="logo" href="#home" @click.prevent="switchView('home')">
+        SAS Cosmous <span>Tours &amp; Travels</span>
+      </a>
+
+      <button type="button" class="menu-btn" @click="mobileMenu = !mobileMenu" :aria-expanded="mobileMenu"
+        aria-label="Toggle menu">
+        <i></i><i></i><i></i>
+      </button>
+
+      <ul class="nav-links" :class="{ open: mobileMenu }">
+        <li>
+          <a href="#home" :class="{ active: currentView === 'home' }" @click.prevent="switchView('home')">Home</a>
+        </li>
+        <li>
+          <a href="#tours" :class="{ active: currentView === 'tours' }" @click.prevent="switchView('tours')">Tours &amp;
+            Plan</a>
+        </li>
+        <li>
+          <a href="#map" :class="{ active: currentView === 'map' }" @click.prevent="switchView('map')">World Map</a>
+        </li>
+        <li>
+          <a href="#gallery" :class="{ active: currentView === 'gallery' }"
+            @click.prevent="switchView('gallery')">Gallery</a>
+        </li>
+        <li>
+          <a href="#contact" class="nav-cta" :class="{ active: currentView === 'contact' }"
+            @click.prevent="switchView('contact')">
+            Book <span class="badge-count" x-show="selectedCount > 0" x-text="selectedCount"></span>
+          </a>
+        </li>
+        <li>
+          <button type="button" class="theme-toggle" id="themeToggle" @click="toggleTheme()" aria-label="Switch theme">
+            <span x-html="theme === 'dark' ? '&#9728;&#65039;' : '&#127769;'"></span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Separate Non-Scrolling Views -->
+  <main id="main" class="app-stage">
+
+    <!-- VIEW 1: HOME & ABOUT -->
+    <section class="view-pane hero-pane" x-show="currentView === 'home'" x-transition.opacity.duration.250ms>
+      <div class="view-inner home-grid">
+        <div class="hero-copy">
+          <span class="badge-pill">Busan Local Experts &bull; Est. 2026</span>
+          <h1>Explore the hidden side of Busan</h1>
+          <p>Guided day tours through quiet parks, coastal trails and mountain paths, planned around what you want to
+            see. Our team handles the itinerary, transport and the details.</p>
+          <div class="hero-actions">
+            <button type="button" class="btn" @click="switchView('tours')">Explore 5 Day Tours</button>
+            <button type="button" class="btn ghost" @click="switchView('map')">Open World Map</button>
+          </div>
+          <ul class="hero-facts">
+            <li><strong>5</strong> day tours</li>
+            <li><strong>&#8361;50,000</strong> starting price</li>
+            <li><strong>Custom</strong> extras on request</li>
+          </ul>
+        </div>
+
+        <aside class="about-card">
+          <img
+            src="https://imgs.search.brave.com/c1xcikpwD3X_hH0QvLUSJn8FdbyH_lIFjiH_5mcJDY0/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWc2/LnluYS5jby5rci9l/dGMvaW5uZXIvS1Iv/MjAyNS8wNy8xNi9B/S1IyMDI1MDcxNjEy/NzgwMDU0Ml8xMV9p/X1A0LmpwZw"
+            alt="Travellers on a Busan tour">
+          <div class="about-card-body">
+            <h2>Local guides, no hassle</h2>
+            <p>Traveling is more than visiting places; it is about memories that last. We show visitors the Busan most
+              tourists miss.</p>
+            <ul class="points">
+              <li>Guides explain each place and its story</li>
+              <li>Extra services built around your requests</li>
+              <li>Clear one-day prices from Yongho-ro HQ</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TOURS, ITINERARY & FAQ -->
+    <section class="view-pane" x-show="currentView === 'tours'" x-transition.opacity.duration.250ms>
+      <div class="view-inner">
+        <div class="pane-header">
+          <div>
+            <h2>Tour Packages &amp; Day Plan</h2>
+            <p class="sub-text">Filter one-day tours, build a custom trip cart, or inspect the daily schedule.</p>
+          </div>
+
+          <div class="sub-tabs" role="tablist">
+            <button type="button" class="tab-pill" :class="{ active: tourSubTab === 'packages' }"
+              @click="tourSubTab = 'packages'">Packages (5)</button>
+            <button type="button" class="tab-pill" :class="{ active: tourSubTab === 'schedule' }"
+              @click="tourSubTab = 'schedule'">Timeline &amp; Table</button>
+            <button type="button" class="tab-pill" :class="{ active: tourSubTab === 'faq' }"
+              @click="tourSubTab = 'faq'">Inclusions &amp; FAQ</button>
+          </div>
+        </div>
+
+        <!-- Sub-tab A: Packages -->
+        <div x-show="tourSubTab === 'packages'">
+          <div class="toolbar-row">
+            <div class="filter-buttons">
+              <button type="button" class="filter-btn" :class="{ active: activeActivity === 'all' }"
+                @click="activeActivity = 'all'">All</button>
+              <button type="button" class="filter-btn" :class="{ active: activeActivity === 'walking' }"
+                @click="activeActivity = 'walking'">Walking</button>
+              <button type="button" class="filter-btn" :class="{ active: activeActivity === 'cycling' }"
+                @click="activeActivity = 'cycling'">Cycling</button>
+              <button type="button" class="filter-btn" :class="{ active: activeActivity === 'hiking' }"
+                @click="activeActivity = 'hiking'">Hiking</button>
+            </div>
+            <div class="cart-pill">
+              <span>Trip Builder: <strong x-text="selectedCount">0</strong> tours &bull; <strong
+                  x-text="formattedTotal">&#8361;0</strong></span>
+              <button type="button" class="link-btn" x-show="selectedCount > 0" @click="clearSelection()">Clear</button>
+            </div>
+          </div>
+
+          <div class="packs">
+            <template x-for="pkg in filteredPackages" :key="pkg.id">
+              <article class="pack">
+                <img :src="pkg.img" :alt="pkg.name" loading="lazy">
+                <div class="pack-body">
+                  <div class="pack-top">
+                    <span class="tag" x-text="pkg.tag"></span>
+                    <span class="price"><strong x-text="pkg.priceLabel"></strong> / day</span>
+                  </div>
+                  <h3 x-text="pkg.name"></h3>
+                  <p x-text="pkg.desc"></p>
+                  <p class="extra">Extra services available on request.</p>
+                  <div class="pack-foot">
+                    <button type="button" class="btn btn-sm" @click="addToSelection(pkg)">
+                      + Add (<span x-text="counts[pkg.name] || 0"></span>)
+                    </button>
+                    <button type="button" class="btn btn-outline-sea btn-sm"
+                      @click="focusMapSpot(pkg.mapIndex)">Map</button>
+                    <button type="button" class="btn btn-buoy btn-sm" @click="bookPackage(pkg.name)">Book</button>
+                  </div>
+                </div>
+              </article>
+            </template>
+          </div>
+        </div>
+
+        <!-- Sub-tab B: Timeline & Table -->
+        <div x-show="tourSubTab === 'schedule'" class="split-panel">
+          <div class="card-box">
+            <h3>Guided Day Timeline</h3>
+            <ol class="timeline">
+              <template x-for="step in itinerary" :key="step.time">
+                <li>
+                  <span class="time" x-text="step.time"></span>
+                  <h4 x-text="step.place + ' — ' + step.title"></h4>
+                  <p x-text="step.detail"></p>
+                  <span class="duration" x-text="step.duration"></span>
+                </li>
+              </template>
+            </ol>
+          </div>
+
+          <div class="card-box">
+            <h3>Schedule Overview</h3>
+            <div class="table-scroll">
+              <table class="itinerary-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Stop</th>
+                    <th>Activity</th>
+                    <th>Duration</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template x-for="step in itinerary" :key="step.time">
+                    <tr>
+                      <td x-text="step.time"></td>
+                      <td x-text="step.place"></td>
+                      <td x-text="step.title"></td>
+                      <td x-text="step.duration"></td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-tab C: Inclusions & FAQ -->
+        <div x-show="tourSubTab === 'faq'" class="split-panel">
+          <div class="card-box">
+            <h3>What's Included</h3>
+            <ul class="points">
+              <li>Local guide explaining each destination and its environmental story</li>
+              <li>Hiking gear included on the Geumnyeonsan tour</li>
+              <li>Custom extra services arranged upon request</li>
+            </ul>
+            <h3 class="mt-20">Not Included</h3>
+            <ul class="points">
+              <li>International flights &amp; personal travel insurance</li>
+              <li>Unrequested personal purchases</li>
+            </ul>
+          </div>
+
+          <div class="faq">
+            <h3>Frequently Asked Questions</h3>
+            <template x-for="item in faqs" :key="item.q">
+              <details>
+                <summary x-text="item.q"></summary>
+                <p x-text="item.a"></p>
+              </details>
+            </template>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: INTERACTIVE WORLD & BUSAN MAP API -->
+    <section class="view-pane" x-show="currentView === 'map'" x-transition.opacity.duration.250ms>
+      <div class="view-inner">
+        <div class="pane-header">
+          <div>
+            <h2>Busan Routes &amp; World Hub Explorer</h2>
+            <p class="sub-text">Interactive OpenStreetMap with live route </p>
+          </div>
+          <button type="button" class="btn btn-sm" @click="drawBusanRoute()">Show All 5 Busan Stops</button>
+        </div>
+
+        <div class="map-layout">
+          <div id="worldMap" class="map-canvas" role="region" aria-label="Interactive Busan and World Map"></div>
+
+          <aside class="map-sidebar">
+            <h3>Busan Tour Locations</h3>
+            <div class="map-btns">
+              <template x-for="(spot, i) in busanSpots" :key="spot.name">
+                <button type="button" class="map-pin-btn" :class="{ active: activePin === spot.name }"
+                  @click="focusMapSpot(i)" x-text="spot.short"></button>
+              </template>
+            </div>
+
+            <h3>World Traveler Hubs</h3>
+            <div class="map-btns">
+              <template x-for="hub in worldHubs" :key="hub.name">
+                <button type="button" class="map-pin-btn" :class="{ active: activePin === hub.name }"
+                  @click="focusWorldHub(hub)" x-text="hub.name"></button>
+              </template>
+            </div>
+
+            <div class="map-telemetry">
+              <p><strong x-text="activePin">Yongho-ro HQ</strong></p>
+              <p class="muted-sm" x-text="mapInfo">Base headquarters in Nam-gu, Busan.</p>
+              <p class="distance-tag" x-text="distanceText"></p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: GALLERY (FILTER + LIGHTBOX + SLIDESHOW) -->
+    <section class="view-pane" x-show="currentView === 'gallery'" x-transition.opacity.duration.250ms>
+      <div class="view-inner">
+        <div class="pane-header">
+          <div>
+            <h2>Busan Photo Gallery</h2>
+            <!-- <p class="sub-text">Switch between Grid Lightbox view and Carousel Slideshow view.</p> -->
+          </div>
+          <div class="sub-tabs">
+            <button type="button" class="tab-pill" :class="{ active: galleryMode === 'grid' }"
+              @click="galleryMode = 'grid'">Filterable Grid</button>
+            <button type="button" class="tab-pill" :class="{ active: galleryMode === 'slide' }"
+              @click="galleryMode = 'slide'">Slideshow</button>
+          </div>
+        </div>
+
+        <!-- Grid Mode -->
+        <div x-show="galleryMode === 'grid'">
+          <div class="filter-buttons">
+            <button type="button" class="filter-btn" :class="{ active: galleryCat === 'all' }"
+              @click="galleryCat = 'all'">All (20)</button>
+            <button type="button" class="filter-btn" :class="{ active: galleryCat === 'Namgu' }"
+              @click="galleryCat = 'Namgu'">Namgu Environmental Park</button>
+            <button type="button" class="filter-btn" :class="{ active: galleryCat === 'Igidae' }"
+              @click="galleryCat = 'Igidae'">Igidae Coastal Trail</button>
+            <button type="button" class="filter-btn" :class="{ active: galleryCat === 'Sogeum' }"
+              @click="galleryCat = 'Sogeum'">Sogeum Park</button>
+            <button type="button" class="filter-btn" :class="{ active: galleryCat === 'Bongrisan' }"
+              @click="galleryCat = 'Bongrisan'">Bongrisan Park</button>
+            <button type="button" class="filter-btn" :class="{ active: galleryCat === 'Geumnyeonsan' }"
+              @click="galleryCat = 'Geumnyeonsan'">Geumnyeonsan</button>
+
+          </div>
+
+          <div class="gallery grid-basic">
+            <template x-for="photo in filteredPhotos" :key="photo.src">
+              <button type="button" class="g-item" @click="openLightbox(photo)">
+                <img :src="photo.src" :alt="photo.alt" loading="lazy">
+                <span class="g-caption" x-text="photo.alt"></span>
+              </button>
+            </template>
+          </div>
+        </div>
+
+        <!-- Slideshow Mode -->
+        <div x-show="galleryMode === 'slide'" class="slideshow">
+          <img :src="photos[slideIdx].src" :alt="photos[slideIdx].alt">
+          <p class="slide-title" x-text="photos[slideIdx].alt"></p>
+          <div class="slideshow-controls">
+            <button type="button" @click="prevSlide()">&#8592; Prev</button>
+            <span x-text="`${slideIdx + 1} / ${photos.length}`"></span>
+            <button type="button" @click="nextSlide()">Next &#8594;</button>
+          </div>
+        </div>
+      </div>
+
+      <dialog id="lightbox" @click.self="$el.close()">
+        <button type="button" class="close" @click="document.getElementById('lightbox').close()"
+          aria-label="Close photo">&times;</button>
+        <img :src="lightboxPhoto.src" :alt="lightboxPhoto.alt">
+      </dialog>
+    </section>
+
+    <!-- VIEW 5: BOOKING & CONTACT -->
+    <section class="view-pane hero-plane" x-show="currentView === 'contact'" x-transition.opacity.duration.250ms>
+      <div class="view-inner">
+        <div class="pane-header">
+          <div>
+            <h2>Plan Your Tour</h2>
+            <p class="sub-text">Send your selected packages or custom requests directly to our Busan team.</p>
+          </div>
+        </div>
+
+        <div class="contact">
+          <form id="contactForm" @submit.prevent="submitBooking()" novalidate>
+            <label for="name">Name</label>
+            <input type="text" id="name" x-model="form.name" autocomplete="name" required>
+
+            <label for="email">Email</label>
+            <input type="email" id="email" x-model="form.email" autocomplete="email" required>
+
+            <label for="subject">Package or topic</label>
+            <input type="text" id="subject" x-model="form.subject" placeholder="Choose a package or type a topic">
+
+            <label for="message">Message &amp; extra requests</label>
+            <textarea id="message" rows="4" x-model="form.message" required></textarea>
+
+            <button type="submit" class="btn">Send message</button>
+            <p id="formStatus" :class="formStatusType" x-text="formStatus" role="status" aria-live="polite"></p>
+          </form>
+
+          <aside class="info card-box">
+            <h3>Headquarters</h3>
+            <p>Yongho-ro, Busan, Korea</p>
+            <h3>Contact</h3>
+            <p><a href="mailto:sascosmostours@gmail.com">sascosmostours@gmail.com</a></p>
+            <p><a href="tel:01067180503">010-6718-0503</a></p>
+            <div x-show="selectedCount > 0" class="selected-summary">
+              <h4>Your Selected Packages</h4>
+              <p><strong x-text="selectedCount"></strong> tour(s) &mdash; Est. <strong x-text="formattedTotal"></strong>
+              </p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Dynamic AI Assistant -->
+  <div class="ai-chat-widget">
+    <button type="button" class="ai-fab" @click="chatOpen = !chatOpen" :aria-expanded="chatOpen"
+      aria-label="Toggle AI Tour Assistant">
+      <span x-text="chatOpen ? '&times;' : 'AI'"></span>
+    </button>
+
+    <section class="ai-panel" x-show="chatOpen" x-transition aria-label="AI Tour Assistant">
+      <div class="ai-head">
+        <div>
+          <strong>SAS AI Concierge</strong>
+          <small>Answers from live tour, schedule &amp; map data</small>
+        </div>
+        <button type="button" class="ai-close" @click="chatOpen = false" aria-label="Close chat">&times;</button>
+      </div>
+
+      <div class="ai-messages" id="aiMessages">
+        <template x-for="(m, idx) in messages" :key="idx">
+          <div class="ai-msg" :class="m.role">
+            <p x-text="m.text"></p>
+            <div class="ai-msg-actions" x-show="m.action">
+              <button type="button" class="mini-action" @click="runChatAction(m.action)"
+                x-text="m.action?.label"></button>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div class="ai-suggestions" aria-label="Suggested questions">
+        <template x-for="question in chatSuggestions" :key="question">
+          <button type="button" class="suggestion-btn" @click="sendSuggestion(question)" x-text="question"></button>
+        </template>
+      </div>
+
+      <form class="ai-form" @submit.prevent="sendChat()">
+        <input type="text" x-model="chatInput" placeholder="Ask anything about tours, budget, routes..."
+          aria-label="Chat message">
+        <button type="submit" class="btn btn-sm">Ask</button>
+      </form>
+    </section>
+  </div>
+
+  <footer class="app-footer">
+    <p>&copy; 2026 SAS Cosmous Tours &amp; Travels &bull; Yongho-ro, Busan, Korea</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>

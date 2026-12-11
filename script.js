@@ -184,7 +184,7 @@ function tourApp() {
       {
         category: 'Namgu',
         alt: 'Namgu Environmental Park - Photo 4',
-        src: 'https://postfiles.pstatic.net/MjAyNjA2MDhfMTA2/MDAxNzgwODg1MjkyMDIy.PoET_6nvol93e9UYy4wPVG53AVNE0tsHy6wpaWv6ytcg.OwEksevqyR0ww2ba90HTzDTchRxrszk_NrhRR7ZVhE8g.JPEG/900_20260605_122559.jpg?type=w3840'
+        src: 'https://imgs.search.brave.com/4cnOxrzS7w-kX0BP12cfGdRbK8SzLmWAazzT5TX3Iz4/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9zdG9y/YWdlLmRvb3BlZGlh/LmNvLmtyL3VwbG9h/ZC9fdXBsb2FkL2Nv/bW0vdHJhdmVsa29y/ZWEvMjAwNjEwLzA4/LzQwMF8xMTYwMzE2/OTI3MjUuanBn'
       },
       {
         category: 'Igidae',
